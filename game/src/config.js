@@ -79,7 +79,7 @@ export const VIEW = {
   height: 720,
   cameraHeight: 30,
   cameraBack: 52,
-  viewMetres: 78,
+  viewMetres: 68,
   followLag: 3.2,
 };
 

@@ -2,7 +2,7 @@
 // and AI from a seed, stops at a chosen kind of moment and draws that frame, so the pictures are
 // what the game really shows and the same seed always gives the same picture.
 //   match - open play: a shot or attack near goal, the human's player tagged
-//   goal  - the moment after a goal: banner, celebrations, the crowd up
+//   goal  - the moment after a goal: banner, celebrations, the crowd up (&side=-1|1 picks the end)
 //   end   - the full-time report after a whole match
 //   title - the title screen over a live match
 import { STEP } from './config.js';
@@ -48,7 +48,7 @@ function tagHuman(world) {
 }
 
 /** Build the named scene and return what draws it. */
-export function stageShot(name, seed) {
+export function stageShot(name, seed, side = 0) {
   const cam = createCamera();
   aimCamera(cam, 0);
   const crowd = createCrowd();
@@ -56,9 +56,11 @@ export function stageShot(name, seed) {
   const view = { goalFlash: 0, netRipple: 0, charge: 0, chargeKind: null, aim: null, passTarget: null };
 
   if (name === 'goal') {
-    view.goalFlash = playUntil(world, cam, crowd, (w) => w.phase === 'goal' && w.phaseTimer < 2.3, 20);
+    view.goalFlash = playUntil(world, cam, crowd, (w) => w.phase === 'goal' && w.phaseTimer < 2.3 && (!side || Math.sign(w.ball.x) === side), 20);
     view.netRipple = 0.6;
     tagHuman(world);
+    const scorer = world.ball.lastTouch;
+    if (scorer && scorer.team === 0) world.controlled = scorer;
     return { draw: (ctx) => paint(ctx, cam, world, crowd, view) };
   }
   if (name === 'end') {

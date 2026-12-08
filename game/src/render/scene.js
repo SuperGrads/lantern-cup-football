@@ -9,7 +9,7 @@ import { drawBall, drawPlayer } from './players.js';
 export function drawScene(ctx, cam, world, crowd, view) {
   const time = world.time;
   drawCrowd(ctx, cam, crowd, world, time);
-  drawPitch(ctx, cam, time);
+  drawPitch(ctx, cam);
   drawFarBoards(ctx, cam, time);
 
   const items = [];

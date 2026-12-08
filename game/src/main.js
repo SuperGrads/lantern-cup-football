@@ -35,7 +35,7 @@ fit();
 
 const shot = params.get('shot');
 if (shot) {
-  const staged = stageShot(shot, Number.isInteger(seedParam) ? seedParam : 1);
+  const staged = stageShot(shot, Number.isInteger(seedParam) ? seedParam : 1, Number(params.get('side')) || 0);
   staged.draw(ctx);
   document.body.dataset.ready = '1';
 } else {

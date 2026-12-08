@@ -17,18 +17,14 @@ function kitOf(p) {
 export function drawPlayer(ctx, cam, p, world, opts = {}) {
   const base = project(cam, p.x, p.y, 0);
   if (!base) return;
-  const k = base.k * 1.12;
+  const k = base.k * 1.2;
   const kit = kitOf(p);
   const skin = SKIN[p.id % SKIN.length];
   const hair = HAIR[(p.id * 7) % HAIR.length];
   const flip = Math.cos(p.facing) < 0 ? -1 : 1;
   const away = Math.sin(p.facing) < -0.3;
 
-  // Shadow.
-  ctx.fillStyle = 'rgba(0,0,0,0.32)';
-  ctx.beginPath();
-  ctx.ellipse(base.x + k * 0.25, base.y, k * 0.55, k * 0.18, 0, 0, Math.PI * 2);
-  ctx.fill();
+  floodlightShadows(ctx, base.x, base.y, k);
 
   if (opts.ring) {
     ctx.strokeStyle = opts.ring;
@@ -40,8 +36,18 @@ export function drawPlayer(ctx, cam, p, world, opts = {}) {
 
   ctx.save();
   ctx.translate(base.x, base.y);
+  if (p.state === 'dive' && p.dive) {
+    // A dive runs along the goal line: lay the keeper along its direction on screen, off the grass.
+    const along = project(cam, p.x, p.y + p.dive.dir, 0);
+    const angle = along ? Math.atan2(along.y - base.y, along.x - base.x) : 0;
+    ctx.translate(0, -k * (p.dive.high ? 0.9 : 0.35));
+    ctx.rotate(angle + Math.PI);
+    drawLying(ctx, k, kit, skin, hair, p);
+    ctx.restore();
+    return;
+  }
   ctx.scale(flip, 1);
-  if (p.state === 'slide' || p.state === 'down' || (p.state === 'dive' && p.dive)) {
+  if (p.state === 'slide' || p.state === 'down') {
     drawLying(ctx, k, kit, skin, hair, p);
     ctx.restore();
     return;
@@ -68,7 +74,7 @@ export function drawPlayer(ctx, cam, p, world, opts = {}) {
     ctx.moveTo(kx * 0.6 + s * k * 0.06, hip + k * 0.45);
     ctx.lineTo(fx * 0.55, -k * 0.06);
     ctx.stroke();
-    ctx.fillStyle = '#151515';
+    ctx.fillStyle = p.team === 0 ? '#f5f5f5' : '#151515';
     ctx.fillRect(fx * 0.55 - k * 0.06, -k * 0.12, k * 0.26, k * 0.12);
   }
   // Shorts.
@@ -82,6 +88,10 @@ export function drawPlayer(ctx, cam, p, world, opts = {}) {
   roundRect(ctx, -k * 0.27, top, k * 0.54, k * 0.58, k * 0.1);
   ctx.fillStyle = kit.stripe;
   ctx.fillRect(-k * 0.27, top + k * 0.2, k * 0.54, k * 0.09);
+  ctx.fillRect(-k * 0.1, top, k * 0.2, k * 0.05);
+  // Light from the left, shade on the right side of the body.
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.fillRect(k * 0.06, top + k * 0.04, k * 0.21, k * 0.52);
   ctx.fillStyle = kit.number;
   ctx.font = `bold ${Math.max(6, k * 0.34)}px Verdana, sans-serif`;
   ctx.textAlign = 'center';
@@ -123,6 +133,20 @@ export function drawPlayer(ctx, cam, p, world, opts = {}) {
   ctx.restore();
 
   if (opts.label) drawLabel(ctx, base.x, base.y - k * 2.15 - lift, opts.label, opts.labelColor, p.stamina);
+}
+
+/** Four soft shadows from the floodlight pylons, and a darker one under the feet. */
+function floodlightShadows(ctx, x, y, k) {
+  ctx.fillStyle = 'rgba(0,0,0,0.13)';
+  for (const a of [0.55, 2.6, -0.55, -2.6]) {
+    ctx.beginPath();
+    ctx.ellipse(x + Math.cos(a) * k * 0.75, y + Math.sin(a) * k * 0.22, k * 0.85, k * 0.11, Math.sin(a) * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(x, y, k * 0.38, k * 0.14, 0, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 /** A player on the grass: sliding in, sprawled, or a keeper at full stretch. */

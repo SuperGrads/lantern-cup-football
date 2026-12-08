@@ -6,6 +6,25 @@ import { project } from './camera.js';
 
 const STRIPES = 18;
 
+let grain = null;
+
+/** A faint speckle of blades laid over the stripes, made once. */
+function grassGrain(ctx) {
+  if (grain) return grain;
+  const tile = document.createElement('canvas');
+  tile.width = 96;
+  tile.height = 96;
+  const t = tile.getContext('2d');
+  let s = 1234567;
+  const rnd = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);
+  for (let i = 0; i < 900; i++) {
+    t.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,40,0,0.08)';
+    t.fillRect(Math.floor(rnd() * 96), Math.floor(rnd() * 96), 1 + Math.floor(rnd() * 2), 1);
+  }
+  grain = ctx.createPattern(tile, 'repeat');
+  return grain;
+}
+
 /** Fill a quad of ground points (each [x, y]) in perspective. */
 function groundQuad(ctx, cam, pts, fill) {
   ctx.beginPath();
@@ -45,7 +64,7 @@ function arc(cx, cy, r, a0, a1, steps = 40) {
 }
 
 /** Grass, runoff and every marking. */
-export function drawPitch(ctx, cam, time) {
+export function drawPitch(ctx, cam) {
   const L = PITCH.halfLength;
   const W = PITCH.halfWidth;
   const R = PITCH.runoff + 4;
@@ -54,6 +73,12 @@ export function drawPitch(ctx, cam, time) {
   for (let i = 0; i < STRIPES; i++) {
     const x0 = -L + band * i;
     groundQuad(ctx, cam, [[x0, -W], [x0 + band, -W], [x0 + band, W], [x0, W]], i % 2 ? '#3f9447' : '#47a24f');
+  }
+  groundQuad(ctx, cam, [[-L, -W], [L, -W], [L, W], [-L, W]], grassGrain(ctx));
+  // Worn grass in the goalmouths, where the keepers stand.
+  for (const s of [-1, 1]) {
+    const gx = s * L;
+    groundQuad(ctx, cam, [[gx, -4], [gx - s * 4.5, -3], [gx - s * 4.5, 3], [gx, 4]], 'rgba(150,140,80,0.22)');
   }
   // A soft floodlight sheen across the middle of the grass.
   const mid = project(cam, cam.lookX, 0, 0);
@@ -88,7 +113,6 @@ export function drawPitch(ctx, cam, time) {
     }
   }
   dot(ctx, cam, 0, 0);
-  void time;
 }
 
 function dot(ctx, cam, x, y) {

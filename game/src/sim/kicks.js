@@ -6,7 +6,7 @@ import { clamp } from '../core/vector.js';
 import { setState } from './player.js';
 
 /** Free the ball from its owner with a velocity, and record the touch. */
-export function strike(world, p, vx, vy, vz, spin, kind) {
+export function strike(world, p, vx, vy, vz, spin, kind, power) {
   const ball = world.ball;
   ball.owner = null;
   ball.vx = vx;
@@ -20,7 +20,7 @@ export function strike(world, p, vx, vy, vz, spin, kind) {
   ball.freeTime = kind === 'pass' || kind === 'loft' || kind === 'shot' ? 0.16 : 0;
   p.cooldown = KICK.cooldown;
   p.kickPose = 0.3;
-  world.events.push({ kind: 'kick', strength: Math.hypot(vx, vy, vz), by: p, what: kind });
+  world.events.push({ kind: 'kick', strength: Math.hypot(vx, vy, vz), by: p, what: kind, power });
 }
 
 /** Aim error in radians from pressure (nearest opponent) and fatigue. */
@@ -42,7 +42,7 @@ export function groundPass(world, p, tx, ty, power) {
   let v = Math.sqrt(arrive * arrive + 2 * BALL.rollFriction * d);
   v = clamp(v, KICK.passMin, KICK.passMin + (KICK.passMax - KICK.passMin) * (0.55 + power * 0.45));
   const a = Math.atan2(dy, dx) + aimError(world, p, KICK.errorBase * 0.6);
-  strike(world, p, Math.cos(a) * v, Math.sin(a) * v, 0, 0, 'pass');
+  strike(world, p, Math.cos(a) * v, Math.sin(a) * v, 0, 0, 'pass', power);
   world.stats.pass(p);
 }
 
@@ -56,7 +56,7 @@ export function loftedPass(world, p, tx, ty, power) {
   const h = (d * 0.9) / hang;
   const vz = (BALL.gravity * hang) / 2;
   const a = Math.atan2(dy, dx) + aimError(world, p, KICK.errorBase);
-  strike(world, p, Math.cos(a) * h, Math.sin(a) * h, vz, 0, 'loft');
+  strike(world, p, Math.cos(a) * h, Math.sin(a) * h, vz, 0, 'loft', power);
   world.stats.pass(p);
 }
 
@@ -80,7 +80,7 @@ export function shoot(world, p, aimY, power, curl) {
   const vz = (zAim + 0.5 * BALL.gravity * t * t) / t;
   const a = Math.atan2(dy, dx) + aimError(world, p, KICK.errorBase) * (0.6 + power * 0.6);
   const h = Math.sqrt(Math.max(1, speed * speed - vz * vz * 0.25));
-  strike(world, p, Math.cos(a) * h, Math.sin(a) * h, vz, curl * 1.6, 'shot');
+  strike(world, p, Math.cos(a) * h, Math.sin(a) * h, vz, curl * 1.6, 'shot', power);
   world.stats.shot(p, world);
 }
 

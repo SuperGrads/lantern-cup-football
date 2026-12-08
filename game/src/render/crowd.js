@@ -17,7 +17,8 @@ export function createCrowd() {
     const y = -PITCH.halfWidth - 6 - r * 1.25;
     const z = 1.4 + r * 0.95;
     for (let x = -PITCH.halfLength - 14; x <= PITCH.halfLength + 14; x += 0.95) {
-      if (rng.chance(0.06)) continue;
+      // Stairways split the stand into blocks.
+      if ((x + 300) % 15 < 1.3 || rng.chance(0.06)) continue;
       const home = x < 0 ? rng.chance(0.82) : rng.chance(0.18);
       const club = CLUBS[home ? 0 : 1];
       fans.push({
@@ -132,7 +133,49 @@ export function drawCrowd(ctx, cam, crowd, world, time) {
     ctx.fillStyle = g;
     ctx.fillRect(p.x - 10, p.y - 10, 20, 20);
   }
+  standFront(ctx, cam, time);
   floodlights(ctx);
+}
+
+const BANNERS = [
+  { x: -38, text: 'KITES FLY HIGH', team: 0 },
+  { x: -12, text: 'LANTERN PARK', team: -1 },
+  { x: 14, text: 'EMBER NEVER FADES', team: 1 },
+  { x: 40, text: 'FOXES ON THE PROWL', team: 1 },
+  { x: -62, text: 'HARBOR BOYS', team: 0 },
+];
+
+/** The low wall in front of the main stand with the supporters' painted banners hung on it. */
+function standFront(ctx, cam, time) {
+  const y = -PITCH.halfWidth - 5.4;
+  const a = project(cam, -PITCH.halfLength - 16, y, 0);
+  const b = project(cam, PITCH.halfLength + 16, y, 0);
+  const c = project(cam, PITCH.halfLength + 16, y, 1.3);
+  const d = project(cam, -PITCH.halfLength - 16, y, 1.3);
+  if (a && b && c && d) {
+    ctx.fillStyle = '#171b26';
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.lineTo(c.x, c.y);
+    ctx.lineTo(d.x, d.y);
+    ctx.closePath();
+    ctx.fill();
+  }
+  for (const banner of BANNERS) {
+    const l = project(cam, banner.x - 6.5, y - 0.6, 3.4);
+    const r = project(cam, banner.x + 6.5, y - 0.6, 1.1);
+    if (!l || !r || r.x < 0 || l.x > ctx.canvas.width) continue;
+    const club = banner.team >= 0 ? CLUBS[banner.team] : null;
+    const sway = Math.sin(time * 1.3 + banner.x) * 1.2;
+    ctx.fillStyle = club ? club.crowd[0] : '#ffc93c';
+    ctx.fillRect(l.x, l.y + sway, r.x - l.x, r.y - l.y);
+    ctx.fillStyle = club ? club.crowd[1] : '#1a0f02';
+    ctx.font = `900 ${Math.max(7, (r.y - l.y) * 0.62)}px Impact, Trebuchet MS, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(banner.text, (l.x + r.x) / 2, (l.y + r.y) / 2 + sway + 1);
+  }
 }
 
 /** The grey concrete under the seats, as one slope per stand. */

@@ -224,7 +224,9 @@ export function drawHud(ctx, world, view) {
   drawPossession(ctx, world);
   drawTactics(ctx, world);
   drawRadar(ctx, world);
-  if (world.humanTeam >= 0) drawPlayerCard(ctx, world, view.charge || 0, view.chargeKind);
+  const last = world.lastKick && world.lastKick.team === world.humanTeam ? world.lastKick : null;
+  const charge = view.charge || (last ? last.power : 0);
+  if (world.humanTeam >= 0) drawPlayerCard(ctx, world, charge, view.charge ? view.chargeKind : last && last.kind);
   drawTicker(ctx, world);
   drawBanner(ctx, world);
   if (world.hint && world.humanTeam >= 0) drawHint(ctx, world.hint);

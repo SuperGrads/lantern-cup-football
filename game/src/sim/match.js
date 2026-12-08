@@ -12,6 +12,7 @@ import { humanThink } from './human.js';
 import { canAct, createPlayer, movePlayer, seek } from './player.js';
 import { ruleByline, ruleGoal, ruleTouchline, runClock, setupKickoff } from './referee.js';
 import { createStats } from './stats.js';
+import { commentate } from './commentary.js';
 import { CLUBS, SHAPE } from './teams.js';
 import { clearance, groundPass, loftedPass, shoot, standingTackle, startSlide } from './kicks.js';
 import { openSide, passOptions, shotChance } from '../ai/carrier.js';
@@ -101,6 +102,7 @@ export function stepMatch(world, dt, intent) {
 
   openPlay(world, dt, intent);
   runClock(world, dt);
+  commentate(world);
 }
 
 /** Every player thinks and moves, the ball flies, contacts and the laws are applied. */
@@ -165,7 +167,7 @@ function autoSwitch(world) {
   const ball = world.ball;
   const team = world.humanTeam;
   const cur = world.controlled;
-  if (ball.owner && ball.owner.team === team) {
+  if (ball.owner && ball.owner.team === team && ball.owner.role !== 'GK') {
     world.controlled = ball.owner;
     return;
   }
