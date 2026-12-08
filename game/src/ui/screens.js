@@ -164,13 +164,15 @@ export function drawFullTime(ctx, world, time) {
 
   const s = world.stats.teams;
   const pct = (v) => `${Math.round(v * 100)}%`;
+  const acc = (t) => (s[t].passes ? s[t].completed / s[t].passes : 0);
+  const accShare = () => (acc(0) + acc(1) > 0 ? acc(0) / (acc(0) + acc(1)) : 0.5);
   const passAcc = (t) => (s[t].passes ? pct(s[t].completed / s[t].passes) : '-');
   const rows = [
     ['Possession', pct(world.stats.possessionShare(0)), pct(world.stats.possessionShare(1)), world.stats.possessionShare(0)],
     ['Shots', s[0].shots, s[1].shots],
     ['On target', s[0].onTarget, s[1].onTarget],
     ['Passes', s[0].passes, s[1].passes],
-    ['Pass accuracy', passAcc(0), passAcc(1)],
+    ['Pass accuracy', passAcc(0), passAcc(1), accShare()],
     ['Tackles won', s[0].tackles, s[1].tackles],
     ['Saves', s[0].saves, s[1].saves],
     ['Corners', s[0].corners, s[1].corners],
