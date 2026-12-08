@@ -2,10 +2,10 @@
 // and AI from a seed, stops at a chosen kind of moment and draws that frame, so the pictures are
 // what the game really shows and the same seed always gives the same picture.
 //   match - open play: a shot or attack near goal, the human's player tagged
-//   goal  - the moment after a goal: banner, celebrations, the crowd up (&side=-1|1 picks the end)
+//   goal  - the moment after a home goal: banner, celebrations, the crowd up (&side=-1|1 picks the end)
 //   end   - the full-time report after a whole match
 //   title - the title screen over a live match
-import { STEP } from './config.js';
+import { PITCH, STEP } from './config.js';
 import { createRandom } from './core/random.js';
 import { aimCamera, createCamera, followBall } from './render/camera.js';
 import { createCrowd, updateCrowd } from './render/crowd.js';
@@ -56,7 +56,7 @@ export function stageShot(name, seed, side = 0) {
   const view = { goalFlash: 0, netRipple: 0, charge: 0, chargeKind: null, aim: null, passTarget: null };
 
   if (name === 'goal') {
-    view.goalFlash = playUntil(world, cam, crowd, (w) => w.phase === 'goal' && w.phaseTimer < 2.3 && (!side || Math.sign(w.ball.x) === side), 20);
+    view.goalFlash = playUntil(world, cam, crowd, (w) => w.phase === 'goal' && w.phaseTimer < 2.3 && w.ball.lastTouch?.team === 0 && (!side || Math.sign(w.ball.x) === side), 20);
     view.netRipple = 0.6;
     tagHuman(world);
     const scorer = world.ball.lastTouch;
@@ -85,13 +85,22 @@ export function stageShot(name, seed, side = 0) {
     };
   }
   // match: a shot in flight toward goal, rising, near the box.
-  playUntil(world, cam, crowd, (w) => {
-    const b = w.ball;
-    return w.phase === 'play' && !b.owner && b.lastTouch && b.lastTouch.team === 0 && b.z > 0.6 && Math.abs(b.x) > 36 && Math.abs(b.y) < 14 && Math.hypot(b.vx, b.vy) > 14;
-  }, 25);
+  playUntil(world, cam, crowd, coverMoment, 25);
   tagHuman(world);
+  if (world.ball.lastTouch) world.controlled = world.ball.lastTouch;
   view.charge = 0;
   return { draw: (ctx) => paint(ctx, cam, world, crowd, view) };
+}
+
+/** A home shot in flight: rising, well clear of the shooter, heading for the goal mouth. */
+export function coverMoment(w) {
+  const b = w.ball;
+  const t = b.lastTouch;
+  if (w.phase !== 'play' || b.owner || !t || t.team !== 0 || b.z < 0.8) return false;
+  if (!w.lastKick || w.lastKick.kind !== 'shot' || w.lastKick.team !== 0) return false;
+  const away = Math.hypot(b.x - t.x, b.y - t.y);
+  const toGoal = w.attackDir(0) * PITCH.halfLength - b.x;
+  return away > 3 && away < 11 && toGoal * Math.sign(b.vx) > 4 && Math.abs(b.y) < 12 && Math.hypot(b.vx, b.vy) > 15;
 }
 
 function paint(ctx, cam, world, crowd, view) {

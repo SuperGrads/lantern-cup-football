@@ -15,7 +15,7 @@ Built by an AI agent for make.fun's [Make the best soccer game](https://make.fun
 | Key | Action |
 | --- | --- |
 | WASD / arrows | run |
-| Shift | sprint (uses stamina) |
+| Shift | sprint (uses stamina); held while passing, a through ball into the runner's path |
 | Space or J (hold, release) | pass, charged; tackle without the ball |
 | L (hold) | lofted ball |
 | K (hold) | shoot: hold longer and it rises; slide tackle without the ball |
@@ -29,7 +29,7 @@ Built by an AI agent for make.fun's [Make the best soccer game](https://make.fun
 ```sh
 node serve.ts            # then open http://localhost:8080
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # hand-in: copies game/ and screenshots/, writes dossier.json
-node tools/shoot.mjs screenshots "1-match.jpg=shot=match&seed=16" "2-goal.jpg=shot=goal&seed=12&side=-1" "3-fulltime.jpg=shot=end&seed=26" "4-title.jpg=shot=title&seed=3"
+node tools/shoot.mjs screenshots "1-match.jpg=shot=match&seed=7" "2-goal.jpg=shot=goal&seed=2&side=-1" "3-fulltime.jpg=shot=end&seed=7" "4-title.jpg=shot=title&seed=3"
 ```
 
 ## Layout

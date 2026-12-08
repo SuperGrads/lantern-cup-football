@@ -32,6 +32,16 @@ export function passTarget(world, p, dx, dy) {
   return best;
 }
 
+/** The space a through ball is played into: ahead of the receiver toward goal, further with power. */
+export function throughBallSpot(world, p, m, power) {
+  const dir = world.attackDir(p.team);
+  const ahead = 7 + power * 9;
+  return {
+    x: clamp(m.x + dir * ahead + m.vx * 0.5, -PITCH.halfLength + 3, PITCH.halfLength - 3),
+    y: m.y + m.vy * 0.5 + (0 - m.y) * 0.15,
+  };
+}
+
 /** Wanted velocity of the human's player this step, and any kick or tackle he makes. */
 export function humanThink(world, p, intent, dt, setPiece = false) {
   const ball = world.ball;
@@ -62,6 +72,12 @@ export function humanThink(world, p, intent, dt, setPiece = false) {
       if (aim && intent.mouseKick && !m) {
         tx = aim.x;
         ty = aim.y;
+      } else if (m && sprint && !lofted) {
+        // Through ball: Shift + pass slides it into the space ahead of the runner, who goes for it.
+        const ahead = throughBallSpot(world, p, m, power);
+        tx = ahead.x;
+        ty = ahead.y;
+        m.runTimer = 2.2;
       } else if (m) {
         const d = Math.hypot(m.x - p.x, m.y - p.y);
         const lead = clamp(d / 15, 0.25, 1.3) * (1 + power * 0.6);

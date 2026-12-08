@@ -83,7 +83,7 @@ export function drawControls(ctx, x, y) {
   card(ctx, x, y, 780, 150);
   const left = [
     ['WASD / Arrows', 'run'],
-    ['Shift', 'sprint (uses stamina)'],
+    ['Shift', 'sprint · with pass: through ball'],
     ['Space / J (hold)', 'pass, charged'],
     ['L (hold)', 'lofted ball over the top'],
     ['K (hold)', 'shoot: hold longer, it rises'],

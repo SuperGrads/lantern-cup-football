@@ -44,6 +44,8 @@ export function groundPass(world, p, tx, ty, power) {
   const a = Math.atan2(dy, dx) + aimError(world, p, KICK.errorBase * 0.6);
   strike(world, p, Math.cos(a) * v, Math.sin(a) * v, 0, 0, 'pass', power);
   world.stats.pass(p);
+  // Pass and move: the passer sets off to offer the return.
+  if (p.role !== 'GK' && world.rng.chance(0.5)) p.runTimer = 1.4;
 }
 
 /** A lofted pass that lands near (tx, ty): hang time grows with distance. */

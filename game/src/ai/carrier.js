@@ -56,6 +56,24 @@ export function passOptions(world, p) {
   return options;
 }
 
+/**
+ * From wide in the final third, a cross: a lofted ball to the spot between the penalty spot and
+ * the six-yard box where most attackers are arriving.
+ */
+export function crossOption(world, p) {
+  const dir = world.attackDir(p.team);
+  const deep = p.x * dir;
+  if (deep < PITCH.halfLength - 24 || Math.abs(p.y) < 13) return null;
+  let runners = 0;
+  for (const m of world.players) {
+    if (m.team === p.team && m !== p && m.x * dir > PITCH.halfLength - 20 && Math.abs(m.y) < 14) runners++;
+  }
+  if (runners === 0) return null;
+  const tx = dir * (PITCH.halfLength - world.rng.range(6, 11));
+  const ty = -Math.sign(p.y) * world.rng.range(0, 4);
+  return { m: null, tx, ty, d: Math.hypot(tx - p.x, ty - p.y), lofted: true, value: 1.4 + runners * 0.35 + (deep - (PITCH.halfLength - 24)) * 0.06 };
+}
+
 /** A shot's rough chance from here: close and central is good, a crowded line is not. */
 export function shotChance(world, p) {
   const dir = world.attackDir(p.team);
@@ -96,6 +114,8 @@ export function carrierThink(world, p, dt) {
       return { x: p.vx, y: p.vy };
     }
     const options = passOptions(world, p);
+    const cross = crossOption(world, p);
+    if (cross) options.push(cross);
     const ahead = nearestAhead(world, p);
     const dribbleValue = clamp(ahead / 6, 0, 2.2) + (pressure > 3 ? 0.3 : -0.6) + (TACTICS[world.tactics[p.team]].key === 'high' ? 0.1 : 0);
     let best = null;
