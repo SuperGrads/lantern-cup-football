@@ -1,0 +1,4 @@
+/* The page around the canvas: black letterbox, the canvas scaled to fit, the status line read aloud only. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #05070d; }
+#game { position: absolute; display: block; image-rendering: auto; cursor: crosshair; }
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
